@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LBAC Document Viewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    select, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 1rem;
+      border-radius: 5px;
+    }
+
+    .doc {
+      border: 1px solid #ccc;
+      border-left: 5px solid;
+      margin: 15px 0;
+      padding: 10px;
+      text-align: left;
+      border-radius: 6px;
+    }
+
+    .Confidential { border-color: #2e86de; }
+    .Secret { border-color: #f1c40f; }
+    .TopSecret { border-color: #e74c3c; }
+
+    .doc h4 {
+      margin: 0 0 5px;
+    }
+
+    .doc p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔐 LBAC Document Viewer</h2>
+    <p>Select your user:</p>
+    <select id="userSelect">
+      <option value="">-- Choose User --</option>
+      <option value="Alice">Alice (Top Secret)</option>
+      <option value="Bob">Bob (Secret)</option>
+      <option value="Charlie">Charlie (Confidential)</option>
+    </select>
+    <button onclick="login()">Login</button>
+
+    <div id="docSection" class="hidden">
+      <h3>Accessible Documents:</h3>
+      <div id="docList"></div>
+    </div>
+  </div>
+
+  <script>
+    // LBAC Clearance Levels
+    const clearanceLevels = {
+      "Confidential": 1,
+      "Secret": 2,
+      "Top Secret": 3
+    };
+
+    // Users and their clearance
+    const users = {
+      "Alice": "Top Secret",
+      "Bob": "Secret",
+      "Charlie": "Confidential"
+    };
+
+    // Documents with classification
+    const documents = [
+      {
+        title: "Company Holiday Schedule",
+        content: "This document outlines the approved holidays for the fiscal year.",
+        label: "Confidential"
+      },
+      {
+        title: "Department Budget Report",
+        content: "Confidential budget information for department leads only.",
+        label: "Secret"
+      },
+      {
+        title: "M&A Strategy Plan",
+        content: "Top secret document detailing the upcoming merger strategy.",
+        label: "Top Secret"
+      }
+    ];
+
+    function login() {
+      const user = document.getElementById("userSelect").value;
+      const docList = document.getElementById("docList");
+      const section = document.getElementById("docSection");
+
+      docList.innerHTML = "";
+
+      if (!user) {
+        alert("Please select a user.");
+        return;
+      }
+
+      const userLevel = clearanceLevels[users[user]];
+      const userRole = users[user];
+
+      documents.forEach(doc => {
+        const docLevel = clearanceLevels[doc.label];
+        if (userLevel >= docLevel) {
+          const div = document.createElement("div");
+          div.className = `doc ${doc.label.replace(" ", "")}`;
+          div.innerHTML = `
+            <h4>${doc.title} <small>(${doc.label})</small></h4>
+            <p>${doc.content}</p>
+          `;
+          docList.appendChild(div);
+        }
+      });
+
+      section.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
